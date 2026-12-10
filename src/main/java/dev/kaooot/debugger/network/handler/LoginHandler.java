@@ -79,9 +79,8 @@ public class LoginHandler implements PacketHandler<LoginPacket> {
             modifiedExtra.put("DeviceOS", Util.getBuildPlatform(platformType).getId());
             modifiedExtra.put("DefaultInputMode", inputMode.ordinal());
             modifiedExtra.put("CurrentInputMode", inputMode.ordinal());
-            modifiedExtra.put("MemoryTier", MemoryTier.LOW.ordinal());
+            modifiedExtra.put("MemoryTier", settingsConfig.getMemoryTier().ordinal());
             modifiedExtra.put("PlatformType", platformType.ordinal());
-            modifiedExtra.put("UIProfile", UserInterfaceProfile.CLASSIC.ordinal());
             modifiedExtra.put("DeviceModel", "");
 
             if (settingsConfig.isForceEnablePersonaSkins()) {

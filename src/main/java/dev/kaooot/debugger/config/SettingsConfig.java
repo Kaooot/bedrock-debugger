@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.cloudburstmc.protocol.bedrock.data.connection.MemoryTier;
 import org.cloudburstmc.protocol.bedrock.data.connection.PlatformType;
 
 /**
@@ -79,6 +80,8 @@ public class SettingsConfig extends Config {
     private String zoneIdOverride = "";
     @SerializedName("platform_type")
     private PlatformType platformType = PlatformType.MOBILE;
+    @SerializedName("memory_tier")
+    private MemoryTier memoryTier = MemoryTier.HIGH;
     @SerializedName("log_level")
     private String logLevel = "INFO";
     @SerializedName("managed_chat_enabled")

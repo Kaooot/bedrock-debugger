@@ -9,6 +9,8 @@ import dev.kaooot.debugger.network.PacketHandler;
 import dev.kaooot.debugger.util.Util;
 import org.cloudburstmc.math.vector.Vector3f;
 import org.cloudburstmc.protocol.bedrock.data.connection.PlatformType;
+import org.cloudburstmc.protocol.bedrock.data.player.input.ClientPlayMode;
+import org.cloudburstmc.protocol.bedrock.data.player.input.PlayerAuthInputData;
 import org.cloudburstmc.protocol.bedrock.packet.PlayerAuthInputPacket;
 import org.cloudburstmc.protocol.common.PacketSignal;
 
@@ -38,17 +40,20 @@ public class PlayerAuthInputHandler implements PacketHandler<PlayerAuthInputPack
         final PlatformType platformType = settingsConfig.getPlatformType();
 
         packet.setInputMode(Util.getInputMode(platformType));
-        packet.setPlayMode(Util.getClientPlayMode(platformType));
-        packet.setNewInteractionModel(Util.getNewInteractionModel(platformType));
+        packet.setPlayMode(
+            proxy.getPlayer().isReadyToRoll() ? ClientPlayMode.SCREEN : ClientPlayMode.NORMAL
+        );
+
+        if (platformType.equals(PlatformType.MOBILE)) {
+            packet.getInputData().add(PlayerAuthInputData.PERSIST_SNEAK);
+        }
 
         if (proxy.getPlayer().isReadyToRoll() && settingsConfig.isRenderCurrentChunk()) {
             proxy.getPlayer().getChunkDebugRenderer()
                 .updateChunkPosForRenderingIfEnabled(settingsConfig);
         }
-        if (proxy.getPlayer().getCheatClientAuthority().handleNuker(packet)) {
-            proxy.getClient().sendPacket(packet);
-            return PacketSignal.HANDLED;
-        }
-        return PacketSignal.UNHANDLED;
+        proxy.getPlayer().getCheatClientAuthority().handleNuker(packet);
+        proxy.getClient().sendPacket(packet);
+        return PacketSignal.HANDLED;
     }
 }

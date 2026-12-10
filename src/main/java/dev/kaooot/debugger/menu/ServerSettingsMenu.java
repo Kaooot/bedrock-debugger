@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import org.apache.logging.log4j.Level;
+import org.cloudburstmc.protocol.bedrock.data.connection.MemoryTier;
 import org.cloudburstmc.protocol.bedrock.data.connection.PlatformType;
 
 /**
@@ -123,8 +124,7 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
         spoofDeviceIDToggle.setText("Should Spoof DeviceId");
         spoofDeviceIDToggle.setDefaultValue(settingsConfig.isShouldSpoofDeviceId());
         spoofDeviceIDToggle.setTooltip(
-            "Whether to send an empty DeviceId in the Login Client JWT / Connection Request. " +
-                "Defaults to true."
+            "Whether to send an empty DeviceId in the ConnectionRequest. Defaults to true."
         );
 
         final Label generalSectionLabel = new Label();
@@ -157,22 +157,24 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
         final StepSlider platformTypeSlider = new StepSlider();
         platformTypeSlider.setId("slider-platform_type");
         platformTypeSlider.setText("Platform Type Override");
-        platformTypeSlider.addStep(
-            Util.CONVERTER.convert(PlatformType.DESKTOP.name()),
-            settingsConfig.getPlatformType().equals(PlatformType.DESKTOP)
-        );
-        platformTypeSlider.addStep(
-            Util.CONVERTER.convert(PlatformType.CONSOLE.name()),
-            settingsConfig.getPlatformType().equals(PlatformType.CONSOLE)
-        );
-        platformTypeSlider.addStep(
-            Util.CONVERTER.convert(PlatformType.MOBILE.name()),
-            settingsConfig.getPlatformType().equals(PlatformType.MOBILE)
-        );
-        platformTypeSlider.setTooltip(
-            "Platform Type Override used for Device Simulation, DeviceOS is sent exclusively in " +
-                "the LoginPacket"
-        );
+        for (final PlatformType platformType : PlatformType.values()) {
+            platformTypeSlider.addStep(
+                Util.CONVERTER.convert(platformType.name()),
+                settingsConfig.getPlatformType().equals(platformType)
+            );
+        }
+        platformTypeSlider.setTooltip("Platform Type Override used for Device Simulation");
+
+        final StepSlider memoryTierSlider = new StepSlider();
+        memoryTierSlider.setId("slider-memory_tier");
+        memoryTierSlider.setText("Memory Tier Override");
+        for (final MemoryTier memoryTier : MemoryTier.values()) {
+            memoryTierSlider.addStep(
+                Util.CONVERTER.convert(memoryTier.name()),
+                settingsConfig.getMemoryTier().equals(memoryTier)
+            );
+        }
+        memoryTierSlider.setTooltip("Memory Tier Override for the ConnectionRequest Field");
 
         final Input zoneIdOverrideInput = new Input();
         zoneIdOverrideInput.setId("input-zone_id_override");
@@ -436,6 +438,9 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
         final int platformTypeOrdinal = Integer.parseInt(
             response.getStepSliderResponse("slider-platform_type")
         );
+        final int memoryTierOrdinal = Integer.parseInt(
+            response.getStepSliderResponse("slider-memory_tier")
+        );
         final boolean forceEnableManagedChat = response.getToggleResponse("toggle-managed_chat");
 
         this.updateToggle(blobCache, settingsConfig.isClientBlobCacheEnabled(),
@@ -559,8 +564,16 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
         final PlatformType platformType = PlatformType.from(platformTypeOrdinal);
         if (!settingsConfig.getPlatformType().equals(platformType)) {
             settingsConfig.setPlatformType(platformType);
-            proxy.getPlayer().sendMessage("Set Platform Type to " +
-                Util.CONVERTER.convert(platformType.name())
+            proxy.getPlayer().sendMessage(
+                "Set Platform Type to " + Util.CONVERTER.convert(platformType.name())
+            );
+        }
+
+        final MemoryTier memoryTier = MemoryTier.from(memoryTierOrdinal);
+        if (!settingsConfig.getMemoryTier().equals(memoryTier)) {
+            settingsConfig.setMemoryTier(memoryTier);
+            proxy.getPlayer().sendMessage(
+                "Set Memory Tier to " + Util.CONVERTER.convert(platformType.name())
             );
         }
 

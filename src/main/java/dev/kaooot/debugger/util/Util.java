@@ -32,9 +32,7 @@ import org.cloudburstmc.protocol.bedrock.data.connection.PlatformType;
 import org.cloudburstmc.protocol.bedrock.data.definitions.ItemDefinition;
 import org.cloudburstmc.protocol.bedrock.data.definitions.SimpleItemDefinition;
 import org.cloudburstmc.protocol.bedrock.data.player.ControlScheme;
-import org.cloudburstmc.protocol.bedrock.data.player.input.ClientPlayMode;
 import org.cloudburstmc.protocol.bedrock.data.player.input.InputMode;
-import org.cloudburstmc.protocol.bedrock.data.player.input.NewInteractionModel;
 import org.cloudburstmc.protocol.bedrock.data.recipe.TrimMaterial;
 import org.cloudburstmc.protocol.bedrock.data.recipe.TrimPattern;
 
@@ -46,31 +44,17 @@ import org.cloudburstmc.protocol.bedrock.data.recipe.TrimPattern;
 @UtilityClass
 public class Util {
 
-    private final Map<PlatformType, BuildPlatform> BUILD_PLATFORM_MAP =
-        new Object2ObjectOpenHashMap<>();
-    private final Map<PlatformType, InputMode> INPUT_MODE_MAP =
-        new Object2ObjectOpenHashMap<>();
-    private final Map<PlatformType, ClientPlayMode> CLIENT_PLAY_MODE_MAP =
-        new Object2ObjectOpenHashMap<>();
-    private final Map<PlatformType, NewInteractionModel> INPUT_INTERACTION_MODEL_MAP =
-        new Object2ObjectOpenHashMap<>();
+    private final Map<PlatformType, BuildPlatform> PLATFORM_MAP = new Object2ObjectOpenHashMap<>();
+    private final Map<PlatformType, InputMode> INPUT_MODE_MAP = new Object2ObjectOpenHashMap<>();
 
     static {
-        BUILD_PLATFORM_MAP.put(PlatformType.DESKTOP, BuildPlatform.WIN32);
-        BUILD_PLATFORM_MAP.put(PlatformType.CONSOLE, BuildPlatform.XBOX);
-        BUILD_PLATFORM_MAP.put(PlatformType.MOBILE, BuildPlatform.GOOGLE);
+        PLATFORM_MAP.put(PlatformType.DESKTOP, BuildPlatform.WIN32);
+        PLATFORM_MAP.put(PlatformType.CONSOLE, BuildPlatform.XBOX);
+        PLATFORM_MAP.put(PlatformType.MOBILE, BuildPlatform.GOOGLE);
 
         INPUT_MODE_MAP.put(PlatformType.DESKTOP, InputMode.MOUSE);
         INPUT_MODE_MAP.put(PlatformType.CONSOLE, InputMode.GAME_PAD);
         INPUT_MODE_MAP.put(PlatformType.MOBILE, InputMode.TOUCH);
-
-        CLIENT_PLAY_MODE_MAP.put(PlatformType.DESKTOP, ClientPlayMode.SCREEN);
-        CLIENT_PLAY_MODE_MAP.put(PlatformType.CONSOLE, ClientPlayMode.SCREEN);
-        CLIENT_PLAY_MODE_MAP.put(PlatformType.MOBILE, ClientPlayMode.NORMAL);
-
-        INPUT_INTERACTION_MODEL_MAP.put(PlatformType.DESKTOP, NewInteractionModel.CLASSIC);
-        INPUT_INTERACTION_MODEL_MAP.put(PlatformType.CONSOLE, NewInteractionModel.CLASSIC);
-        INPUT_INTERACTION_MODEL_MAP.put(PlatformType.MOBILE, NewInteractionModel.TOUCH);
     }
 
     public final Converter<String, String> CONVERTER = CaseFormat.UPPER_UNDERSCORE
@@ -112,19 +96,11 @@ public class Util {
     }
 
     public BuildPlatform getBuildPlatform(PlatformType type) {
-        return BUILD_PLATFORM_MAP.get(type);
+        return PLATFORM_MAP.get(type);
     }
 
     public InputMode getInputMode(PlatformType type) {
         return INPUT_MODE_MAP.get(type);
-    }
-
-    public ClientPlayMode getClientPlayMode(PlatformType type) {
-        return CLIENT_PLAY_MODE_MAP.get(type);
-    }
-
-    public NewInteractionModel getNewInteractionModel(PlatformType type) {
-        return INPUT_INTERACTION_MODEL_MAP.get(type);
     }
 
     public int indexOf(int x, int y, int z) {
