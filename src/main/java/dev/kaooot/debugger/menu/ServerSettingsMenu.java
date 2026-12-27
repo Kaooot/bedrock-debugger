@@ -345,6 +345,7 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
                 packetLogToggle,
                 cnsScreenMinPacketNumInput,
                 platformTypeSlider,
+                memoryTierSlider,
                 zoneIdOverrideInput,
                 logLevelDropdown,
                 divider,
