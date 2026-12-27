@@ -97,13 +97,9 @@ public class Actor {
         final String actorBoxId = "actor_box_" + this.actorId;
         final String actorBoxTextId = "actor_box_text_" + this.actorId;
         final String actorBoxLinkTextId = "actor_box_link_text_" + this.actorId;
-
-        final float width = !this.metadata.containsKey(ActorDataTypes.WIDTH) ? 1f :
-            this.metadata.get(ActorDataTypes.WIDTH);
-        final float height = !this.metadata.containsKey(ActorDataTypes.HEIGHT) ? 1f :
-            this.metadata.get(ActorDataTypes.HEIGHT);
-        final float scale = this.metadata.containsKey(ActorDataTypes.SCALE) ? 1f :
-            this.metadata.get(ActorDataTypes.SCALE);
+        final float width = (float) this.metadata.getOrDefault(ActorDataTypes.WIDTH, 1f);
+        final float height = (float) this.metadata.getOrDefault(ActorDataTypes.HEIGHT, 1f);
+        final float scale = (float) this.metadata.getOrDefault(ActorDataTypes.SCALE, 1f);
 
         final DebugBox box = new DebugBox();
         box.setId(actorBoxId);
