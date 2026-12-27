@@ -386,10 +386,10 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
         packetTestingToggle.setTooltip("Enables packet testing. Defaults to false");
 
         final Toggle internalChunksToggle = new Toggle();
-        packetTestingToggle.setId("toggle-internal_chunks");
-        packetTestingToggle.setText("§bInternal Chunk Toggle");
-        packetTestingToggle.setDefaultValue(testConfig.isInternalChunksToggle());
-        packetTestingToggle.setTooltip("For chunk debugging purposes. Defaults to true");
+        internalChunksToggle.setId("toggle-internal_chunks");
+        internalChunksToggle.setText("§bInternal Chunks Toggle");
+        internalChunksToggle.setDefaultValue(testConfig.isInternalChunksToggle());
+        internalChunksToggle.setTooltip("For chunk debugging purposes. Defaults to true");
 
         final Input debugServerPathInput = new Input();
         debugServerPathInput.setId("input-debug_server_path");
