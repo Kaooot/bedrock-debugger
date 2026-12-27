@@ -1,5 +1,14 @@
 package dev.kaooot.debugger.client;
 
+import dev.kaooot.debugger.BedrockDebuggerProxy;
+import dev.kaooot.debugger.config.ConfigRegistry;
+import dev.kaooot.debugger.config.MainConfig;
+import dev.kaooot.debugger.core.registry.Registries;
+import dev.kaooot.debugger.core.registry.RegistryKey;
+import dev.kaooot.debugger.network.NetherNetIdentity;
+import dev.kaooot.debugger.network.NetworkConstants;
+import dev.kaooot.debugger.network.ProxiedPacketHandler;
+import dev.kaooot.debugger.util.BedrockGameVersion;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoop;
@@ -15,7 +24,6 @@ import org.cloudburstmc.netty.channel.nethernet.config.NetherChannelOption;
 import org.cloudburstmc.netty.channel.nethernet.signaling.HttpSignalingSettings;
 import org.cloudburstmc.netty.channel.nethernet.signaling.NetherNetHTTPClientSignaling;
 import org.cloudburstmc.netty.channel.raknet.RakChannelFactory;
-import org.cloudburstmc.netty.channel.raknet.config.RakChannelMetrics;
 import org.cloudburstmc.netty.channel.raknet.config.RakChannelOption;
 import org.cloudburstmc.netty.util.nethernet.OperatorIdentity;
 import org.cloudburstmc.protocol.bedrock.BedrockPeer;
@@ -31,15 +39,6 @@ import org.cloudburstmc.protocol.bedrock.packet.BedrockPacket;
 import org.cloudburstmc.protocol.common.DefinitionRegistry;
 import org.cloudburstmc.protocol.common.NamedDefinition;
 import org.cloudburstmc.protocol.common.SimpleDefinitionRegistry;
-import dev.kaooot.debugger.BedrockDebuggerProxy;
-import dev.kaooot.debugger.config.ConfigRegistry;
-import dev.kaooot.debugger.config.MainConfig;
-import dev.kaooot.debugger.core.registry.Registries;
-import dev.kaooot.debugger.core.registry.RegistryKey;
-import dev.kaooot.debugger.network.NetherNetIdentity;
-import dev.kaooot.debugger.network.NetworkConstants;
-import dev.kaooot.debugger.network.ProxiedPacketHandler;
-import dev.kaooot.debugger.util.BedrockGameVersion;
 
 /**
  * Copyright (c) Kaooot. All rights reserved.
@@ -59,26 +58,11 @@ public class ProxiedClient {
     private ProxiedClientSession session;
 
     @Getter
-    private int receivedCountAvg;
-    @Getter
-    private int sentCountAvg;
-
-    private int receivedCount;
-    private int sentCount;
-
-    @Getter
     private MainConfig.TransportType transportType = MainConfig.TransportType.RAKNET;
 
     public void start() {
         this.proxy.getLogger().info("Starting proxied client");
         this.packetHandler = new ProxiedPacketHandler(this.proxy, false);
-        this.proxy.getScheduler().schedule(() -> {
-            ProxiedClient.this.receivedCountAvg = receivedCount;
-            ProxiedClient.this.sentCountAvg = sentCount;
-            ProxiedClient.this.sentCount = 0;
-            ProxiedClient.this.receivedCount = 0;
-        }, 20);
-
         this.transportType = Registries.<ConfigRegistry>getRegistry(RegistryKey.CONFIG)
             .get(MainConfig.class)
             .getTransportType();
@@ -98,18 +82,6 @@ public class ProxiedClient {
     }
 
     private void connectRakNet() {
-        final RakChannelMetrics metrics = new RakChannelMetrics() {
-            @Override
-            public void bytesIn(int count) {
-                ProxiedClient.this.receivedCount += count;
-            }
-
-            @Override
-            public void bytesOut(int count) {
-                ProxiedClient.this.sentCount += count;
-            }
-        };
-
         final NioEventLoopGroup group = new NioEventLoopGroup();
         final long clientGuid = ThreadLocalRandom.current().nextLong();
         final ChannelFuture channelFuture = new Bootstrap()
@@ -122,7 +94,6 @@ public class ProxiedClient {
                 RakChannelOption.RAK_TIME_BETWEEN_SEND_CONNECTION_ATTEMPTS_MS, 200
             )
             .option(RakChannelOption.RAK_GUID, clientGuid)
-            .option(RakChannelOption.RAK_METRICS, metrics)
             .group(group)
             .handler(new BedrockChannelInitializer<ProxiedClientSession>() {
                 @Override

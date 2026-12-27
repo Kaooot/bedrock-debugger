@@ -61,14 +61,6 @@ public class NormalDebugScreen implements DebugScreen {
         );
         infos.add("Direction: " + proxy.getPlayer().getDirection());
         infos.add(
-            "Sent (zip): " +
-                Util.round((float) proxy.getClient().getSentCountAvg() / 1024f) + " KB/s"
-        );
-        infos.add(
-            "Received (zip): " +
-                Util.round((float) proxy.getClient().getReceivedCountAvg() / 1024f) + " KB/s"
-        );
-        infos.add(
             "Block: " + proxy.getPlayer().getBlockBelow().getX() +
                 " " + proxy.getPlayer().getBlockBelow().getY() +
                 " " + proxy.getPlayer().getBlockBelow().getZ()
