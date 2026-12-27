@@ -7,6 +7,7 @@ import dev.kaooot.debugger.config.SettingsConfig;
 import dev.kaooot.debugger.core.registry.Registries;
 import dev.kaooot.debugger.core.registry.RegistryKey;
 import dev.kaooot.debugger.network.PacketHandler;
+import org.cloudburstmc.protocol.bedrock.data.actor.ActorDataMap;
 import org.cloudburstmc.protocol.bedrock.data.actor.attribute.SyncedAttribute;
 import org.cloudburstmc.protocol.bedrock.packet.AddActorPacket;
 import org.cloudburstmc.protocol.common.PacketSignal;
@@ -31,7 +32,9 @@ public class AddActorHandler implements PacketHandler<AddActorPacket> {
         if (!packet.getActorLinks().isEmpty()) {
             actor.setLink(packet.getActorLinks().getFirst());
         }
-        actor.setMetadata(packet.getActorData());
+        final ActorDataMap metadata = new ActorDataMap();
+        metadata.putAll(packet.getActorData());
+        actor.setMetadata(metadata);
         for (final SyncedAttribute syncedAttribute : packet.getAttributesList()) {
             if (syncedAttribute.getAttributeName().equalsIgnoreCase("minecraft:health")) {
                 actor.setHealth(syncedAttribute.getCurrentValue());

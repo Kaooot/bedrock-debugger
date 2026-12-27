@@ -33,7 +33,14 @@ public class ItemRegistryHandler implements PacketHandler<ItemRegistryPacket> {
             proxy.getServer().getItemDefinitions().toBuilder();
 
         for (final ItemDefinition itemDefinition : packet.getItemData()) {
-            builder.add(itemDefinition);
+            try {
+                builder.add(itemDefinition);
+            } catch (IllegalArgumentException ignored) {
+                if (builder.build().isRegistered(itemDefinition)) {
+                    builder.remove(itemDefinition);
+                    builder.add(itemDefinition);
+                }
+            }
         }
 
         final SimpleDefinitionRegistry<ItemDefinition> registry = builder.build();
