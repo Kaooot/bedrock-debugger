@@ -1,6 +1,10 @@
 package dev.kaooot.debugger.network.handler;
 
 import dev.kaooot.debugger.BedrockDebuggerProxy;
+import dev.kaooot.debugger.config.ConfigRegistry;
+import dev.kaooot.debugger.config.TestConfig;
+import dev.kaooot.debugger.core.registry.Registries;
+import dev.kaooot.debugger.core.registry.RegistryKey;
 import dev.kaooot.debugger.level.LevelChunk;
 import dev.kaooot.debugger.level.PlayerChunkManager;
 import dev.kaooot.debugger.level.block.Block;
@@ -23,6 +27,11 @@ public class SubChunkHandler implements PacketHandler<SubChunkPacket> {
 
     @Override
     public PacketSignal handle(SubChunkPacket packet, BedrockDebuggerProxy proxy) {
+        final TestConfig testConfig = Registries.<ConfigRegistry>getRegistry(RegistryKey.CONFIG)
+            .get(TestConfig.class);
+        if (testConfig.isInternalChunksToggle()) {
+            return PacketSignal.UNHANDLED;
+        }
         final Vector3i centerPos = packet.getCenterPos();
         final DimensionType dimension = packet.getDimensionType();
         final PlayerChunkManager playerChunkManager = proxy.getPlayer().getPlayerChunkManager();

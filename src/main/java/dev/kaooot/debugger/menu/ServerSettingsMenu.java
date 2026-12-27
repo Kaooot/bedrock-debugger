@@ -385,6 +385,12 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
         packetTestingToggle.setDefaultValue(testConfig.isPacketTesting());
         packetTestingToggle.setTooltip("Enables packet testing. Defaults to false");
 
+        final Toggle internalChunksToggle = new Toggle();
+        packetTestingToggle.setId("toggle-internal_chunks");
+        packetTestingToggle.setText("§bInternal Chunk Toggle");
+        packetTestingToggle.setDefaultValue(testConfig.isInternalChunksToggle());
+        packetTestingToggle.setTooltip("For chunk debugging purposes. Defaults to true");
+
         final Input debugServerPathInput = new Input();
         debugServerPathInput.setId("input-debug_server_path");
         debugServerPathInput.setText("§bDebug Server Path");
@@ -398,6 +404,7 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
                 divider,
                 header,
                 packetTestingToggle,
+                internalChunksToggle,
                 debugServerPathInput
             )
         );
@@ -631,9 +638,22 @@ public class ServerSettingsMenu implements FormMenu<BedrockDebuggerProxy> {
                                      ConfigRegistry configRegistry, BedrockDebuggerProxy proxy) {
         final String debugServerPath = response.getInputResponse("input-debug_server_path");
         final boolean packetTesting = response.getToggleResponse("toggle-packet_testing");
+        final boolean internalChunksToggle = response.getToggleResponse("toggle-internal_chunks");
 
-        this.updateToggle(packetTesting, testConfig.isPacketTesting(), testConfig::setPacketTesting,
-            proxy, "Packet Testing");
+        this.updateToggle(
+            packetTesting,
+            testConfig.isPacketTesting(),
+            testConfig::setPacketTesting,
+            proxy,
+            "Packet Testing"
+        );
+        this.updateToggle(
+            internalChunksToggle,
+            testConfig.isInternalChunksToggle(),
+            testConfig::setInternalChunksToggle,
+            proxy,
+            "Internal Chunks Toggle"
+        );
 
         configRegistry.save(testConfig);
 

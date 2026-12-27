@@ -18,6 +18,8 @@ public class TestConfig extends Config {
     private boolean packetTesting;
     @SerializedName("debug_server_path")
     private String debugServerPath = "";
+    @SerializedName("internal_chunks_toggle")
+    private boolean internalChunksToggle = true;
 
     @Override
     public String getName() {
